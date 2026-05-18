@@ -1,0 +1,27 @@
+# Ambiente virtual
+.venv/
+
+# Variáveis de ambiente
+.env
+
+# Cache Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Estados internos do Reflex
+.states
+.web
+
+# Dados
+*.db
+etl/banco/
+
+# Assets externos
+assets/external/
+
+# Scripts utilitários
+check_db.py
+
+# Logs
+logs/
