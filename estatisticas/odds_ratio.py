@@ -27,10 +27,20 @@ def calcular_odds_ratio(coluna_nome: str, dados: list[dict], label: str) -> dict
     odds_menor = menor_risco['evadidos'] / menor_risco['mantidos']
     or_value = odds_maior / odds_menor
 
+    taxa_maior = maior_risco['taxa'] * 100
+    taxa_menor = menor_risco['taxa'] * 100
+
+    if or_value >= 3:
+        intensidade = "muito mais chances"
+    elif or_value >= 2:
+        intensidade = "o dobro de chances"
+    else:
+        intensidade = "mais chances"
+
     texto = (
-        f"A categoria '{maior_risco['categoria']}' possui o maior risco. "
-        f"Alunos desse grupo têm {or_value:.1f}x mais chances de evadir "
-        f"do que alunos do grupo '{menor_risco['categoria']}' (menor risco)."
+        f"Alunos do grupo '{maior_risco['categoria']}' têm {or_value:.1f}x {intensidade} de evadir "
+        f"do que alunos de '{menor_risco['categoria']}' "
+        f"({taxa_maior:.1f}% vs {taxa_menor:.1f}% de taxa de evasão)."
     )
 
     return {"coluna": label, "significativo": or_value > 1.5, "texto": texto}

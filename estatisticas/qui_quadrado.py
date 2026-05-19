@@ -23,8 +23,27 @@ def calcular_qui_quadrado(coluna_nome: str, dados: list[dict], label: str) -> di
 
     forca = "Forte" if v_cramer >= 0.3 else "Moderada" if v_cramer >= 0.1 else "Fraca"
 
+    descricao = {
+        "Forte":    "tem relação forte com a evasão",
+        "Moderada": "tem relação moderada com a evasão",
+        "Fraca":    "tem relação fraca com a evasão",
+    }
+
+    if p_value < 0.05:
+        texto = (
+            f"Esta variável {descricao[forca]}. "
+            f"A diferença entre os grupos não é coincidência "
+            f"ela se repetiria em 99%+ das amostras (V = {v_cramer:.2f})."
+        )
+    else:
+        texto = (
+            f"Esta variável não apresenta relação relevante com a evasão. "
+            f"A diferença observada pode ser coincidência estatística "
+            f"(V = {v_cramer:.2f}, p = {p_value:.2f})."
+        )
+
     return {
         "coluna": label,
         "significativo": bool(p_value < 0.05),
-        "texto": f"Força: {forca} (V de Cramer: {v_cramer:.2f}). O p-value foi {p_value:.2e}."
+        "texto": texto,
     }

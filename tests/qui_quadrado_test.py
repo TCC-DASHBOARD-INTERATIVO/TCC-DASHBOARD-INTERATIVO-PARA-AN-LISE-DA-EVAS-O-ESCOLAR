@@ -67,7 +67,7 @@ def test_cor_raca_retorna_forca():
         "Branca": (100, 900),
     })
     resultado = calcular_qui_quadrado("cor_raca", dados, "Cor / Raça")
-    assert any(f in resultado["texto"] for f in ("Forte", "Moderada", "Fraca"))
+    assert any(f in resultado["texto"] for f in ("forte", "moderada", "fraca"))
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -118,7 +118,7 @@ def test_renda_familiar_forca_forte():
         "Acima de 1,5 SM": ( 50, 950),
     })
     resultado = calcular_qui_quadrado("renda_familiar", dados, "Renda Familiar")
-    assert "Forte" in resultado["texto"]
+    assert "forte" in resultado["texto"].lower()
 
 
 # ══════════════════════════════════════════════════════════════════════════════

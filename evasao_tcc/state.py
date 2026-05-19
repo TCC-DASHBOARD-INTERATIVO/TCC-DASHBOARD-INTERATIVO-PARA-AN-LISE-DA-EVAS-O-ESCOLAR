@@ -180,16 +180,29 @@ class GlobalState(rx.State):
                 from estatisticas.cohen_d import calcular_cohen_d
                 resultados.append(calcular_cohen_d("nota", {}, {}, "Variáveis Numéricas (Em breve)"))
                 
-            # --- Machine Learning (Random Forest) ---
-            elif self.tipo_teste_ativo == "machine_learning":
-                            from estatisticas.machine_learning import rankear_importancia
-                            
-                            # Chama o DAL pedindo os dados em formato Pandas (limitado a 50k linhas)
-                            df_amostra = dal.get_dados_brutos_pandas(self.selected_filtros, limit=50000)
-                            
-                            # Envia para a Inteligência Artificial
-                            res = rankear_importancia(df_amostra)
-                            resultados.append(res)
+            # --- Test Z ---
+            elif self.tipo_teste_ativo == "teste_z":
+                from estatisticas.teste_z import calcular_teste_z
+
+                for config in FILTROS_CONFIG:
+                    col = config["coluna"]
+                    label = config["label"]
+
+                    if col == "ano":
+                        continue
+
+                    dados_brutos = dal.get_tabela_contingencia(col, self.selected_filtros)
+                    dados_limpos = [
+                        {
+                            "evadidos": int(r["evadidos"] or 0),
+                            "mantidos": int(r["mantidos"] or 0),
+                            col: r[col]
+                        }
+                        for r in dados_brutos
+                    ]
+
+                    res = calcular_teste_z(col, dados_limpos, label)
+                    resultados.append(res)
 
             self.resultados_estatisticos = resultados
 

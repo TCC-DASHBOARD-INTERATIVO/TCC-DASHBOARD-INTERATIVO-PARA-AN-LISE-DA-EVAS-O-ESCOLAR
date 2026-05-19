@@ -37,7 +37,6 @@ class UI:
             ),
             rx.spacer(),
             rx.hstack(
-                # Indicador de Conexão com o Banco de Dados
                 rx.cond(
                     ~GlobalState.dal_available,
                     rx.hstack(
@@ -53,7 +52,6 @@ class UI:
                         align="center",
                     ),
                 ),
-                # Botão de Atualizar Filtros Iniciais
                 rx.button(
                     rx.icon("refresh-cw", size=14),
                     "Atualizar",
@@ -75,7 +73,7 @@ class UI:
 
     @staticmethod
     def painel_estatistico():
-        """Grupo de botões para os testes estatísticos e IA avançados."""
+        """Grupo de botões para os testes estatísticos."""
         def card_teste(titulo, descricao_tooltip, id_teste, icon):
             return rx.box(
                 rx.hstack(
@@ -88,21 +86,20 @@ class UI:
                     rx.vstack(
                         rx.hstack(
                             rx.text(titulo, weight="bold", size="3", color=TEXT_DARK),
-                            # Tooltip educativo de UI/UX
                             rx.tooltip(
                                 rx.icon("help-circle", size=14, color=GRAY, cursor="pointer"),
                                 content=descricao_tooltip,
                             ),
-                            align="center"
+                            align="center",
                         ),
                         rx.button(
-                            "Executar Análise", 
-                            size="1", 
+                            "Executar Análise",
+                            size="1",
                             variant="soft",
                             color_scheme="indigo",
-                            on_click=lambda: GlobalState.preparar_modal_estatistica(id_teste)
+                            on_click=lambda: GlobalState.preparar_modal_estatistica(id_teste),
                         ),
-                        spacing="1"
+                        spacing="1",
                     ),
                     spacing="3",
                     align="center",
@@ -120,46 +117,65 @@ class UI:
             rx.text("LABORATÓRIO ANALÍTICO", size="1", weight="medium", color=GRAY, letter_spacing="0.05em"),
             rx.hstack(
                 card_teste(
-                    "Força da Relação", 
+                    "Força da Relação",
                     "Qui-Quadrado e V de Cramer: Mede matematicamente se existe relação real entre as variáveis e a evasão.",
                     "qui_quadrado",
-                    "calculator"
+                    "calculator",
                 ),
                 card_teste(
-                    "Razão de Risco", 
+                    "Razão de Risco",
                     "Odds Ratio: Identifica o grupo de pior cenário e mostra quantas vezes mais risco eles têm em relação ao melhor grupo.",
                     "odds_ratio",
-                    "trending-up"
+                    "trending-up",
                 ),
+
                 card_teste(
-                    "Impacto Numérico", 
-                    "D de Cohen: Avalia se a distância entre notas ou idades dos evadidos é realmente discrepante.",
-                    "cohen_d",
-                    "bar-chart-2"
-                ),
-                card_teste(
-                    "Ranking de Fatores", 
-                    "Machine Learning (Random Forest): Treina uma Inteligência Artificial para ranquear o que mais pesa na decisão de evadir.",
-                    "machine_learning",
-                    "brain"
+                    "Diferença de Proporções",
+                    "Teste Z: Compara a taxa de evasão entre o grupo com maior risco e o com menor risco. Confirma se a diferença observada é real ou pode ser coincidência.",
+                    "teste_z",
+                    "scale",
                 ),
                 spacing="4",
                 width="100%",
-                align="stretch"
+                align="stretch",
             ),
             width="100%",
             padding_top="4",
-            padding_bottom="4"
+            padding_bottom="4",
         )
 
     @staticmethod
     def modal_estatisticas():
         """Modal dinâmico para exibição dos resultados dos testes selecionados."""
+
+        descricao_padrao = rx.text(
+            "Baseado nos filtros aplicados na tela principal, os resultados abaixo "
+            "representam o comportamento do modelo analítico.",
+            size="2",
+            color=GRAY,
+            padding_bottom="4",
+        )
+
+        descricao_teste_z = rx.vstack(
+            rx.text(
+                "Para cada variável, comparamos o grupo com maior taxa de evasão "
+                "contra o grupo com menor taxa.",
+                size="2",
+                color=GRAY,
+            ),
+            rx.text(
+                "Resultados em vermelho indicam que a diferença é real — não é coincidência estatística.",
+                size="2",
+                color=GRAY,
+            ),
+            spacing="1",
+            padding_bottom="4",
+        )
+
         return rx.dialog.root(
             rx.dialog.content(
                 rx.vstack(
                     rx.hstack(
-                        # O título agora vem dinamicamente do estado
                         rx.heading(GlobalState.titulo_modal, size="5", color=TEXT_DARK),
                         rx.spacer(),
                         rx.dialog.close(
@@ -172,22 +188,19 @@ class UI:
                     ),
                     rx.cond(
                         GlobalState.is_calculating_stats,
-                        # Estado de Carregamento
                         rx.vstack(
                             rx.spinner(size="3", color=ACCENT),
                             rx.text("Executando cálculos...", color=GRAY),
                             align="center",
                             justify="center",
                             height="200px",
-                            width="100%"
+                            width="100%",
                         ),
-                        # Exibição dos Resultados
                         rx.vstack(
-                            rx.text(
-                                "Baseado nos filtros aplicados na tela principal, os resultados abaixo representam o comportamento do modelo analítico.",
-                                size="2",
-                                color=GRAY,
-                                padding_bottom="4"
+                            rx.cond(
+                                GlobalState.tipo_teste_ativo == "teste_z",
+                                descricao_teste_z,
+                                descricao_padrao,
                             ),
                             rx.foreach(
                                 GlobalState.resultados_estatisticos,
@@ -199,7 +212,7 @@ class UI:
                                                 rx.icon("alert-circle", color=RED, size=20),
                                                 rx.icon("info", color=GRAY, size=20),
                                             ),
-                                            padding_right="3"
+                                            padding_right="3",
                                         ),
                                         rx.vstack(
                                             rx.text(res["coluna"], weight="bold", size="3", color=TEXT_DARK),
@@ -214,13 +227,13 @@ class UI:
                                     border_radius="8px",
                                     padding="4",
                                     width="100%",
-                                    margin_bottom="3"
-                                )
+                                    margin_bottom="3",
+                                ),
                             ),
                             width="100%",
                             max_height="60vh",
-                            overflow_y="auto"
-                        )
+                            overflow_y="auto",
+                        ),
                     ),
                 ),
                 max_width="700px",
