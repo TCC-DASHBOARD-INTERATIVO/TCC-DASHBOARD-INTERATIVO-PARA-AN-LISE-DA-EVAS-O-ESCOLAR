@@ -15,7 +15,7 @@ __pycache__/
 
 # Dados
 *.db
-etl/banco/
+
 
 # Assets externos
 assets/external/
@@ -24,4 +24,4 @@ assets/external/
 check_db.py
 
 # Logs
-logs/
+
