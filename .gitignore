@@ -3,6 +3,7 @@
 
 # Variáveis de ambiente
 .env
+!.env.example
 
 # Cache Python
 __pycache__/
@@ -17,10 +18,29 @@ __pycache__/
 *.db
 etl/banco/
 
+# Bancos e backups locais
+*.dump
+*.bak
+*.sql
+backup/
+backups/
+
 # Assets externos
 assets/external/
 
 # Scripts utilitários
 check_db.py
 
-# Logs
+# Credenciais e scripts locais
+query_colunas.py
+query_colunas2.py
+
+# Logs locais
+logs/log/
+*.log
+
+# Arquivos temporários e do sistema operacional
+*.tmp
+*.swp
+Thumbs.db
+.DS_Store

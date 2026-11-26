@@ -1,11 +1,16 @@
-import psycopg
-from dotenv import load_dotenv
-from logs.salvar_log import SalvarMensagemLog
 import os
 from pathlib import Path
+
+import psycopg
 from dotenv import load_dotenv
+
+from logs.salvar_log import SalvarMensagemLog
+
+
 env_path = Path(__file__).parent.parent / ".env"
-load_dotenv(dotenv_path=env_path, encoding='latin-1')
+load_dotenv(dotenv_path=env_path)
+
+
 class Database:
     _instance = None
     _connection = None
@@ -18,22 +23,25 @@ class Database:
 
     def _connect(self):
         try:
-            host = os.getenv('NAME_SERVER')
-            port = os.getenv('DB_PORT')
-            dbname = os.getenv('HOST_NAME')
-            user = os.getenv('DB_USER')
-            self._connection = psycopg.connect(
-                host=host,
-                dbname=dbname,
-                port=port,
-                user=user,
-                password=os.getenv('DB_PASSWORD')
-            )
+            database_url = os.getenv("DATABASE_URL")
+
+            if database_url:
+                self._connection = psycopg.connect(database_url)
+            else:
+                self._connection = psycopg.connect(
+                    host=os.getenv("NAME_SERVER", "127.0.0.1"),
+                    dbname=os.getenv("HOST_NAME", "TCC_EVASAO_BANCO_DE_DADOS"),
+                    port=os.getenv("DB_PORT", "5432"),
+                    user=os.getenv("DB_USER"),
+                    password=os.getenv("DB_PASSWORD"),
+                    sslmode=os.getenv("DB_SSLMODE", "prefer"),
+                )
+
             SalvarMensagemLog("Conexão estabelecida com sucesso!")
-            
+
         except Exception as e:
             SalvarMensagemLog(f"ERRO CRÍTICO NA CONEXÃO: {str(e)}")
-            raise e
+            raise
 
     def get_connection(self):
         return self._connection

@@ -13,9 +13,7 @@ Responsabilidades:
 import reflex as rx
 from .dal import MatriculasDAL
 from config.constants import FILTROS_CONFIG
-import sys
 
-sys.path.insert(0, 'C:/Users/joaov/OneDrive - Joao/Documentos/Faculdade/TCC/evasao_tcc')
 
 dal = MatriculasDAL()
 
